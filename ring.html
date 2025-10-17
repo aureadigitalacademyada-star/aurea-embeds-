@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUREA Ring</title>
+<style>
+  html,body{margin:0;padding:0;background:linear-gradient(180deg,#ffffff,#f7f3eb);}
+  #wrap{display:flex;align-items:center;justify-content:center;padding:8px;}
+  canvas{display:block;width:100%;max-width:360px;height:auto;border-radius:20px;}
+</style>
+</head><body>
+<div id="wrap"><canvas id="c" width="320" height="320"></canvas></div>
+<script>
+(function(){
+  const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+  function size(){
+    const s=Math.min(document.body.clientWidth-16,360);
+    cv.width=s; cv.height=s; return s;
+  }
+  function info(){
+    const d=new Date(), y=d.getFullYear(), m=d.getMonth();
+    const end=new Date(y,m+1,0), day=d.getDate(), days=end.getDate();
+    const pct=day/days, months=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+    return {pct,day,days,label:months[m]};
+  }
+  function draw(){
+    const s=size(), cx=s/2, r=s*0.38, lw=Math.max(8,s*0.06);
+    const {pct,day,days,label}=info();
+    ctx.clearRect(0,0,s,s);
+    // base
+    ctx.lineWidth=lw; ctx.lineCap="round";
+    ctx.strokeStyle="rgba(0,0,0,0.1)";
+    ctx.beginPath(); ctx.arc(cx,cx,r,0,Math.PI*2); ctx.stroke();
+    // progress
+    const g=ctx.createConicGradient(-Math.PI/2,cx,cx);
+    g.addColorStop(0,"#cba04a"); g.addColorStop(.5,"#e6c15f"); g.addColorStop(1,"#b88a2f");
+    ctx.strokeStyle=g; ctx.shadowBlur=18; ctx.shadowColor="rgba(203,160,74,.5)";
+    ctx.beginPath(); ctx.arc(cx,cx,r,-Math.PI/2,-Math.PI/2+Math.PI*2*pct); ctx.stroke(); ctx.shadowBlur=0;
+    // text
+    ctx.fillStyle="#5a4a3a"; ctx.textAlign="center";
+    ctx.font=`${Math.round(s*0.14)}px system-ui,-apple-system,Segoe UI,Roboto`; ctx.fillText(`${Math.round(pct*100)}%`,cx,cx+Math.round(s*0.04));
+    ctx.fillStyle="#8a7b6a"; ctx.font=`${Math.round(s*0.08)}px system-ui`; ctx.fillText(`${label} · ${day}/${days}`,cx,cx-Math.round(s*0.12));
+  }
+  draw(); addEventListener('resize',draw);
+})();
+</script>
+</body></html>
